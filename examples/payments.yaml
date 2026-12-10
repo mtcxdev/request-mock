@@ -1,0 +1,21 @@
+routes:
+  - method: POST
+    path: /payments
+    match:
+      json: {scenario: declined}
+    response:
+      status: 402
+      body: {error: declined}
+  - method: POST
+    path: /payments
+    match:
+      json: {scenario: unavailable}
+    response:
+      status: 503
+      delay: 300ms
+      body: {error: unavailable}
+  - method: POST
+    path: /payments
+    response:
+      status: 201
+      body: {status: succeeded}
