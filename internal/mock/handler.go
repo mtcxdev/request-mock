@@ -64,17 +64,27 @@ func matches(m Match,r *http.Request,q url.Values,body map[string]any)bool{
 	return true
 }
 var placeholder=regexp.MustCompile(`{{s*(params|query).([A-Za-z_][A-Za-z0-9_-]{0,63})s*}}`)
-func substitute(value string,params map[string]string,q url.Values)string{
-	return placeholder.ReplaceAllStringFunc(value,func(token string)string{
-		part:=placeholder.FindStringSubmatch(token)
-		if part[1]=="params"{return params[part[2]]}
-		return q.Get(part[2])
-	})
+func substitute(value string,params map[string]string,q url.Values,limit int)(string,error){
+	var out strings.Builder
+	last:=0
+	for _,index:=range placeholder.FindAllStringSubmatchIndex(value,-1){
+		var replacement string
+		kind:=value[index[2]:index[3]]
+		name:=value[index[4]:index[5]]
+		if kind=="params"{replacement=params[name]}else{replacement=q.Get(name)}
+		if out.Len()+index[0]-last+len(replacement)>limit{return "",errors.New("response limit exceeded")}
+		out.WriteString(value[last:index[0]])
+		out.WriteString(replacement)
+		last=index[1]
+	}
+	if out.Len()+len(value)-last>limit{return "",errors.New("response limit exceeded")}
+	out.WriteString(value[last:])
+	return out.String(),nil
 }
 func renderValue(value any,params map[string]string,q url.Values,budget *int)(any,error){
 	switch v:=value.(type){
 	case string:
-		s:=substitute(v,params,q);*budget-=len(s);if *budget<0{return nil,errors.New("response limit exceeded")};return s,nil
+		s,err:=substitute(v,params,q,*budget);if err!=nil{return nil,err};*budget-=len(s);return s,nil
 	case []any:
 		out:=make([]any,len(v));for i,item:=range v{child,err:=renderValue(item,params,q,budget);if err!=nil{return nil,err};out[i]=child};return out,nil
 	case map[string]any:
@@ -85,7 +95,7 @@ func renderValue(value any,params map[string]string,q url.Values,budget *int)(an
 func render(response Response,params map[string]string,q url.Values)([]byte,string,error){
 	if response.Status==204||response.Status==205||response.Status==304{return nil,"",nil}
 	if response.Text!=nil{
-		v:=substitute(*response.Text,params,q);if len(v)>MaxResponse{return nil,"",errors.New("response too large")}
+		v,err:=substitute(*response.Text,params,q,MaxResponse);if err!=nil{return nil,"",err}
 		return []byte(v),"text/plain; charset=utf-8",nil
 	}
 	budget:=MaxResponse
