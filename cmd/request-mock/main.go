@@ -48,6 +48,7 @@ routes:
 `
 func usage(w io.Writer){
 	fmt.Fprintln(w,"Request Mock — local configuration-driven HTTP server")
+	fmt.Fprintln(w,"Optional support: https://github.com/sponsors/mtcxdev")
 	fmt.Fprintln(w,"Usage: request-mock init [file] | validate <file> | routes <file> | serve <file> [--port 8080 --watch --json --allow-remote]")
 }
 func run(args []string,out,errOut io.Writer)int{

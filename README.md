@@ -2,6 +2,27 @@
 
 Build before the backend is ready. A lightweight local mock HTTP server written in Go.
 
+## Architecture
+
+**Runtime:** Go local HTTP mock server.
+
+`cmd/request-mock` handles CLI and listener setup; `internal/mock/config.go` validates bounded JSON/YAML, `handler.go` evaluates ordered routes and renders responses, and `watch.go` reloads validated configuration atomically. No upstream proxy or arbitrary code execution.
+
+## Capabilities
+
+Simulate APIs, status codes, latency, conditional responses and template values during development. Use loopback unless explicitly opting in to a remote bind.
+
+## Get started
+
+```sh
+git clone https://github.com/mtcxdev/request-mock.git
+cd request-mock
+go mod download
+go build -o request-mock ./cmd/request-mock
+./request-mock init
+./request-mock serve mock.yaml --watch
+```
+
 ## Quick start
 
 Go 1.23 or newer:
@@ -71,6 +92,10 @@ go vet ./...
 go build ./cmd/request-mock
 ```
 
-Initial implementation under review. Go compilation, test execution, formatting and go.sum generation must be verified before release. No binary release yet. CI and a manual cross-platform build check are provided without retained build artifacts.
+Source implementation on main. Hosted race tests, vet and compilation passed after repairing malformed string literals. Formatting and go.sum generation remain release checks. No binary release yet. CI and a manual cross-platform build check are provided without retained build artifacts.
 
 MIT licensed.
+
+## Support development
+
+This project is MIT licensed. All implemented functionality is available without a donation, paid tier or license check. If it helps you, consider [sponsoring mtcxdev on GitHub](https://github.com/sponsors/mtcxdev) to support maintenance, documentation and future improvements. Sponsorship is entirely optional.
