@@ -1,0 +1,20 @@
+server:
+  host: 127.0.0.1
+  port: 8080
+  cors: ["http://localhost:3000"]
+routes:
+  - method: GET
+    path: /health
+    response:
+      body: {ok: true}
+  - method: GET
+    path: /users/:id
+    response:
+      body:
+        id: "{{params.id}}"
+        search: "{{query.search}}"
+  - method: GET
+    path: /slow
+    response:
+      delay: 500ms
+      body: {status: ready}
