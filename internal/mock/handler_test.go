@@ -64,7 +64,7 @@ func TestConditionalRouting(t *testing.T){
 }
 func TestFirstMatch(t *testing.T){
 	e:=engine(t,[]Route{{Method:"GET",Path:"/:id",Response:Response{Body:"first"}},{Method:"GET",Path:"/health",Response:Response{Body:"second"}}},nil)
-	if w:=request(e,"GET","/health","",nil);w.Body.String()!=""first""{t.Fatal(w.Body.String())}
+	if w:=request(e,"GET","/health","",nil);w.Body.String()!=`"first"`{t.Fatal(w.Body.String())}
 }
 func TestNoMatchingConditions(t *testing.T){
 	e:=engine(t,[]Route{{Method:"GET",Path:"/",Match:Match{Query:map[string]string{"x":"1"}}}},nil)
@@ -77,11 +77,11 @@ func TestDuplicateHeader(t *testing.T){
 }
 func TestTemplates(t *testing.T){
 	for _,tc:=range []struct{input,want string}{
-		{"{{params.id}}","a"b"},{"prefix {{params.id}} suffix","prefix a"b suffix"},
-		{"{{query.x}}","hello"},{"{{query.missing}}",""},{"{{ params.id }}","a"b"},
+		{"{{params.id}}","a\"b"},{"prefix {{params.id}} suffix","prefix a\"b suffix"},
+		{"{{query.x}}","hello"},{"{{query.missing}}",""},{"{{ params.id }}","a\"b"},
 		{"{{env.SECRET}}","{{env.SECRET}}"},{"{{query.recursive}}","{{params.id}}"},
-		{"{{params.id}}/{{params.id}}","a"b/a"b"},
-	}{t.Run(tc.input,func(t *testing.T){got,err:=substitute(tc.input,map[string]string{"id":"a"b"},url.Values{"x":{"hello"},"recursive":{"{{params.id}}"}},MaxResponse);if err!=nil||got!=tc.want{t.Fatalf("%q %v",got,err)}})}
+		{"{{params.id}}/{{params.id}}","a\"b/a\"b"},
+	}{t.Run(tc.input,func(t *testing.T){got,err:=substitute(tc.input,map[string]string{"id":"a\"b"},url.Values{"x":{"hello"},"recursive":{"{{params.id}}"}},MaxResponse);if err!=nil||got!=tc.want{t.Fatalf("%q %v",got,err)}})}
 	t.Run("bounded expansion",func(t *testing.T){_,err:=substitute(strings.Repeat("{{query.x}}",1000),nil,url.Values{"x":{strings.Repeat("a",4000)}},MaxResponse);if err==nil{t.Fatal("unbounded output")}})
 }
 func TestResponseRendering(t *testing.T){
@@ -96,7 +96,7 @@ func TestResponseRendering(t *testing.T){
 `),false);if err!=nil{t.Fatal(err)}
 	e:=New(c,nil,false);w:=request(e,"GET","/users/a%22b?x=%3Cscript%3E","",nil)
 	var data map[string]any;if err:=json.Unmarshal(w.Body.Bytes(),&data);err!=nil{t.Fatal(err)}
-	if data["id"]!="a"b"||w.Header().Get("X-Test")!="mock"||!strings.HasPrefix(w.Header().Get("Content-Type"),"application/json"){t.Fatalf("%+v",data)}
+	if data["id"]!="a\"b"||w.Header().Get("X-Test")!="mock"||!strings.HasPrefix(w.Header().Get("Content-Type"),"application/json"){t.Fatalf("%+v",data)}
 }
 func TestPlainText(t *testing.T){
 	body:="hello {{query.name}}";e:=engine(t,[]Route{{Method:"GET",Path:"/",Response:Response{Text:&body}}},nil)

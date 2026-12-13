@@ -27,33 +27,23 @@ func TestInvalidConfigurations(t *testing.T){
 	tests:=map[string]string{
 		"empty":"",
 		"empty routes":"routes: []",
-		"unknown root":"unexpected: true
-"+validConfig,
-		"unknown server":"server: {invalid: true}
-"+validConfig,
+		"unknown root":"unexpected: true\n"+validConfig,
+		"unknown server":"server: {invalid: true}\n"+validConfig,
 		"unknown route":"routes: [{method: GET, path: /, nonsense: true}]",
 		"unknown response":"routes: [{method: GET, path: /, response: {invalid: true}}]",
 		"unknown match":"routes: [{method: GET, path: /, match: {invalid: true}}]",
-		"duplicate root":validConfig+"
-routes: []",
+		"duplicate root":validConfig+"\nroutes: []",
 		"duplicate nested":"routes: [{method: GET, method: POST, path: /}]",
 		"duplicate body":"routes: [{method: GET, path: /, response: {body: {a: 1, a: 2}}}]",
-		"multiple docs":validConfig+"
----
-"+validConfig,
+		"multiple docs":validConfig+"\n---\n"+validConfig,
 		"anchor":"routes: [&r {method: GET, path: /}, *r]",
 		"complex key":"routes: [{method: GET, path: /, response: {body: {? [a,b]: c}}}]",
 		"nonstring key":"routes: [{method: GET, path: /, response: {body: {1: x}}}]",
-		"invalid port low":"server: {port: -1}
-"+validConfig,
-		"invalid port high":"server: {port: 65536}
-"+validConfig,
-		"invalid host":"server: {host: example.com}
-"+validConfig,
-		"invalid cors":"server: {cors: ['file:///tmp']}
-"+validConfig,
-		"cors path":"server: {cors: ['https://example.com/a']}
-"+validConfig,
+		"invalid port low":"server: {port: -1}\n"+validConfig,
+		"invalid port high":"server: {port: 65536}\n"+validConfig,
+		"invalid host":"server: {host: example.com}\n"+validConfig,
+		"invalid cors":"server: {cors: ['file:///tmp']}\n"+validConfig,
+		"cors path":"server: {cors: ['https://example.com/a']}\n"+validConfig,
 		"unsupported method":"routes: [{method: CONNECT, path: /}]",
 		"missing method":"routes: [{path: /}]",
 		"missing path":"routes: [{method: GET}]",
@@ -66,7 +56,7 @@ routes: []",
 		"response framing":"routes: [{method: GET, path: /, response: {headers: {Content-Length: '20'}}}]",
 		"response cors override":"routes: [{method: GET, path: /, response: {headers: {Access-Control-Allow-Origin: '*'}}}]",
 		"duplicate header case":"routes: [{method: GET, path: /, match: {headers: {X-Test: a, x-test: b}}}]",
-		"header newline":"routes: [{method: GET, path: /, response: {headers: {X-Test: "a\nb"}}}]",
+		"header newline":`routes: [{method: GET, path: /, response: {headers: {X-Test: "a\nb"}}}]`,
 		"empty query key":"routes: [{method: GET, path: /, match: {query: {'': a}}}]",
 	}
 	for name,input:=range tests{t.Run(name,func(t *testing.T){if _,err:=Parse([]byte(input),false);err==nil{t.Fatal("accepted invalid configuration")}})}
@@ -82,12 +72,10 @@ func TestJSONStrict(t *testing.T){
 }
 func TestPathValidation(t *testing.T){
 	for _,path:=range []string{"/","/users","/users/:id","/:id/:name","/v1/items-2","/a_b","/hello/world"}{t.Run("valid "+path,func(t *testing.T){if !validPath(path){t.Fatal("rejected")}})}
-	for _,path:=range []string{"","users","//","/a/","/a//b","/a?x=1","/a#x","/a%20b","/a\b","/a/../b","/a/./b","/:","/:bad-name","/:a/:a","/a:b","/a b","/a
-b","/"+strings.Repeat("x",1025)}{t.Run("invalid "+path,func(t *testing.T){if validPath(path){t.Fatal("accepted")}})}
+	for _,path:=range []string{"","users","//","/a/","/a//b","/a?x=1","/a#x","/a%20b","/a\\b","/a/../b","/a/./b","/:","/:bad-name","/:a/:a","/a:b","/a b","/a\nb","/"+strings.Repeat("x",1025)}{t.Run("invalid "+path,func(t *testing.T){if validPath(path){t.Fatal("accepted")}})}
 }
 func TestHeaderValidation(t *testing.T){
-	for _,name:=range []string{"Content-Length","transfer-encoding","connection","Upgrade","Trailer","Keep-Alive","Proxy-Connection","TE","access-control-allow-origin","Bad Name","X
-Injected"}{t.Run(name,func(t *testing.T){if validHeader(name,"test",true){t.Fatal("accepted")}})}
+	for _,name:=range []string{"Content-Length","transfer-encoding","connection","Upgrade","Trailer","Keep-Alive","Proxy-Connection","TE","access-control-allow-origin","Bad Name","X\nInjected"}{t.Run(name,func(t *testing.T){if validHeader(name,"test",true){t.Fatal("accepted")}})}
 	if !validHeader("X-Test","ok",true)||!validHeader("Authorization","Bearer test",false){t.Fatal("normal headers rejected")}
 }
 func TestLimits(t *testing.T){

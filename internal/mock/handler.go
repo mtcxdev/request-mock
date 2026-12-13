@@ -63,7 +63,7 @@ func matches(m Match,r *http.Request,q url.Values,body map[string]any)bool{
 	}
 	return true
 }
-var placeholder=regexp.MustCompile(`{{s*(params|query).([A-Za-z_][A-Za-z0-9_-]{0,63})s*}}`)
+var placeholder=regexp.MustCompile(`\{\{\s*(params|query)\.([A-Za-z_][A-Za-z0-9_-]{0,63})\s*\}\}`)
 func substitute(value string,params map[string]string,q url.Values,limit int)(string,error){
 	var out strings.Builder
 	last:=0

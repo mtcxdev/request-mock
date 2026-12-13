@@ -73,7 +73,7 @@ func splitPath(path string) []string {
 	return strings.Split(strings.TrimPrefix(path,"/"),"/")
 }
 func validPath(path string) bool {
-	if path==""||len(path)>1024||path[0]!='/'||strings.ContainsAny(path,"?#\%")||strings.Contains(path,"//")||(len(path)>1&&strings.HasSuffix(path,"/")){return false}
+	if path==""||len(path)>1024||path[0]!='/'||strings.ContainsAny(path,"?#\\%")||strings.Contains(path,"//")||(len(path)>1&&strings.HasSuffix(path,"/")){return false}
 	seen:=map[string]bool{}
 	for _,s:=range splitPath(path){
 		if s=="."||s==".."||s==""{return false}
@@ -137,7 +137,7 @@ func(c *Config) Validate()error{
 	if len(c.Server.CORS)>32{return errors.New("too many CORS origins")}
 	for _,origin:=range c.Server.CORS{
 		if origin=="*"{continue}
-		if !regexp.MustCompile("^https?://[A-Za-z0-9.\[\]:-]+$").MatchString(origin){return errors.New("CORS origins must be exact HTTP(S) origins or *")}
+		if !regexp.MustCompile("^https?://[A-Za-z0-9.\\[\\]:-]+$").MatchString(origin){return errors.New("CORS origins must be exact HTTP(S) origins or *")}
 	}
 	if len(c.Routes)==0||len(c.Routes)>256{return errors.New("configure 1–256 routes")}
 	for i:=range c.Routes{
